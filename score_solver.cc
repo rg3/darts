@@ -14,7 +14,6 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
-#include <map>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -25,7 +24,6 @@
 using std::back_inserter;
 using std::copy;
 using std::lround;
-using std::map;
 using std::move;
 using std::pow;
 using std::reverse;
@@ -141,7 +139,6 @@ ScoreSolver::solve(int score, int darts)
 ScoreSolver::Solution::Solution()
     : difficulty(0), segments()
 {
-    //recalculate_difficulty();
 }
 
 ScoreSolver::Solution
@@ -156,7 +153,7 @@ void
 ScoreSolver::Solution::push(const Segment &s)
 {
     segments.push_back(s);
-    recalculate_difficulty();
+    difficulty += last_difficulty();
 }
 
 void
@@ -164,8 +161,8 @@ ScoreSolver::Solution::pop()
 {
     if (empty())
         return;
+    difficulty -= last_difficulty();
     segments.pop_back();
-    recalculate_difficulty();
 }
 
 bool
@@ -216,7 +213,8 @@ ScoreSolver::Solution::get_segments() const
 // The difficulty of a given solution is the added difficulty score of each
 // segment, but this score is slightly increased if we already have other darts
 // in the segment, as hitting it again with a new dart can be more complicated.
-void ScoreSolver::Solution::recalculate_difficulty()
+long
+ScoreSolver::Solution::last_difficulty() const
 {
     // The difficulty of a given segment is multiplied by 1.05^d, where d is the
     // number of darts already in that segment. Like the difficulty scores, this
@@ -229,16 +227,18 @@ void ScoreSolver::Solution::recalculate_difficulty()
     // rounding errors, and ties are detected reliably.
     static const double SCALE = 1000.0;
 
-    map<string, int> counters;
-    long total = 0;
+    // Segments with the same value and difficulty are the same one.
+    const Segment &last = segments.back();
+    int previous = 0;
 
-    for (auto &i : segments)
+    for (auto i = segments.begin(); i != segments.end() - 1; ++i)
     {
-        const int previous = counters[i.get_name()]++;
-        total += lround(i.get_difficulty() * pow(BASE, previous) * SCALE);
+        if (i->get_value() == last.get_value() &&
+            i->get_difficulty() == last.get_difficulty())
+            ++previous;
     }
 
-    difficulty = total;
+    return lround(last.get_difficulty() * pow(BASE, previous) * SCALE);
 }
 
 void
@@ -272,6 +272,10 @@ ScoreSolver::solve_using(int score, int darts,
                 best = move(candidate);
             continue;
         }
+
+        // No darts left for the remaining score.
+        if (darts == 1)
+            continue;
 
         // Solve the remaining score with a recursive call.
         partial.push(i);

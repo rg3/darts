@@ -31,7 +31,7 @@ public:
 private:
     // Auxiliary class that stores a partial or complete solution to a given
     // score. It contains a vector of chosen segments (so far) and a difficulty
-    // score that's recalculated every time the solution is modified. Solutions
+    // score that's updated every time the solution is modified. Solutions
     // can be sorted by difficulty. Ties are resolved by preferring fewer darts
     // and then throwing the highest scoring darts first, so two different
     // solutions to the same score never compare as equivalent.
@@ -57,7 +57,8 @@ private:
         std::vector<Segment> get_segments() const;
 
     private:
-        void recalculate_difficulty();
+        // Difficulty of the last segment, given the ones before it.
+        long last_difficulty() const;
 
         long difficulty;
         std::vector<Segment> segments;
