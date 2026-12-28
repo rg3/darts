@@ -8,8 +8,8 @@ For more information, see the following Wikipedia entry:
 https://en.wikipedia.org/wiki/Darts
 
 It's implemented in C++. Building the program requires a compiler for C++11 (or
-a later version) and GNU Make. Other make tools may also work and the program
-can also be built by hand or using an IDE.
+a later version) and GNU Make, which is usually called gmake on BSD systems. The
+program can also be built by hand or using an IDE.
 
 The compiled program prints usage instructions when called without arguments.
 
