@@ -22,6 +22,8 @@
 #include "segment.h"
 
 using std::back_inserter;
+using std::copy;
+using std::find;
 using std::lround;
 using std::map;
 using std::pow;
