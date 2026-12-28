@@ -24,7 +24,6 @@
 
 using std::back_inserter;
 using std::copy;
-using std::find_if;
 using std::lround;
 using std::map;
 using std::move;
@@ -253,36 +252,23 @@ ScoreSolver::solve_using(int score, int darts,
     if (!best.empty() && !partial.is_easier_than(best))
         return;
 
-    // Base case: last dart. Find out if a segment matches the required score.
-    if (darts == 1)
-    {
-        auto i = find_if(current_segments.begin(), current_segments.end(),
-                         [score](const Segment &s)
-                         { return s.get_value() == score; });
-        if (i == current_segments.end())
-            return;
-
-        Solution candidate = partial.combine(*i);
-        if (best.empty() || candidate < best)
-            best = move(candidate);
-        return;
-    }
-
-    // Recursive case: try every possible segment.
+    // Try every possible segment.
     for (auto &i : current_segments)
     {
         if (i.get_value() > score)
             continue;
 
-        // Exact match.
+        // Exact match. Keep looking after finding one, because other segments
+        // may have the same value and be easier.
         if (i.get_value() == score)
         {
             Solution candidate = partial.combine(i);
             if (best.empty() || candidate < best)
                 best = move(candidate);
+            continue;
         }
 
-        // Try one segment with a recursive call.
+        // Solve the remaining score with a recursive call.
         partial.push(i);
         solve_using(score - i.get_value(), darts - 1,
                     next_segments, next_segments,
