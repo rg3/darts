@@ -24,17 +24,11 @@ class Segment
 {
 public:
     Segment(int value, const std::string &name, int difficulty);
-    Segment(const Segment &other);
-    Segment(Segment &&other);
-    ~Segment();
-    const Segment &operator=(Segment other);
-    void swap(Segment &other);
     std::string get_name() const;
     int get_difficulty() const;
     operator int() const;
 
 private:
-    Segment();
     int value;
     int difficulty;
     std::string name;

@@ -17,6 +17,7 @@
 #include <map>
 #include <sstream>
 #include <string>
+#include <utility>
 
 #include "score_solver.h"
 #include "segment.h"
@@ -26,6 +27,7 @@ using std::copy;
 using std::find;
 using std::lround;
 using std::map;
+using std::move;
 using std::pow;
 using std::reverse;
 using std::string;
@@ -128,35 +130,6 @@ ScoreSolver::Solution::Solution()
     : difficulty(0), segments()
 {
     //recalculate_difficulty();
-}
-
-ScoreSolver::Solution::Solution(const Solution &other)
-    : difficulty(other.difficulty), segments(other.segments)
-{
-}
-
-ScoreSolver::Solution::Solution(Solution &&other)
-    : Solution()
-{
-    swap(other);
-}
-
-ScoreSolver::Solution::~Solution()
-{
-}
-
-void
-ScoreSolver::Solution::swap(Solution &other)
-{
-    std::swap(difficulty, other.difficulty);
-    segments.swap(other.segments);
-}
-
-const ScoreSolver::Solution &
-ScoreSolver::Solution::operator=(Solution other)
-{
-    swap(other);
-    return (*this);
 }
 
 ScoreSolver::Solution
@@ -289,7 +262,7 @@ ScoreSolver::solve_using(int score, int darts,
 
         Solution candidate = partial.combine(*i);
         if (best.empty() || candidate < best)
-            best.swap(candidate);
+            best = move(candidate);
         return;
     }
 
@@ -304,7 +277,7 @@ ScoreSolver::solve_using(int score, int darts,
         {
             Solution candidate = partial.combine(i);
             if (best.empty() || candidate < best)
-                best.swap(candidate);
+                best = move(candidate);
         }
 
         // Try one segment with a recursive call.

@@ -39,11 +39,6 @@ private:
     {
     public:
         Solution();
-        Solution(const Solution &other);
-	Solution(Solution &&other);
-        ~Solution();
-        void swap(Solution &other);
-        const Solution &operator=(Solution other);
 
         // Combine the current solution with a given segment, and create a new
         // solution with it.

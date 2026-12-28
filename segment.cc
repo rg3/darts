@@ -11,48 +11,11 @@
  * with this software. If not, see
  * <http://creativecommons.org/publicdomain/zero/1.0/>.
  */
-#include <algorithm>
-
 #include "segment.h"
-
-Segment::Segment()
-    : value(0), difficulty(0), name()
-{
-}
 
 Segment::Segment(int v, const std::string &n, int d)
     : value(v), difficulty(d), name(n)
 {
-}
-
-Segment::Segment(const Segment &other)
-    : value(other.value), difficulty(other.difficulty), name(other.name)
-{
-}
-
-Segment::Segment(Segment &&other)
-    : Segment()
-{
-    swap(other);
-}
-
-Segment::~Segment()
-{
-}
-
-const Segment &
-Segment::operator=(Segment other)
-{
-    swap(other);
-    return *this;
-}
-
-void
-Segment::swap(Segment &other)
-{
-    std::swap(value, other.value);
-    std::swap(difficulty, other.difficulty);
-    name.swap(other.name);
 }
 
 std::string
