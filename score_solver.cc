@@ -22,6 +22,7 @@
 #include "segment.h"
 
 using std::back_inserter;
+using std::lround;
 using std::map;
 using std::pow;
 using std::reverse;
@@ -129,7 +130,7 @@ ScoreSolver::solve(int score, int darts)
 }
 
 ScoreSolver::Solution::Solution()
-    : difficulty(0.0f), segments()
+    : difficulty(0), segments()
 {
     //recalculate_difficulty();
 }
@@ -196,7 +197,28 @@ ScoreSolver::Solution::empty() const
 bool
 ScoreSolver::Solution::operator<(const Solution &other) const
 {
-    return (difficulty < other.difficulty);
+    if (difficulty != other.difficulty)
+        return (difficulty < other.difficulty);
+
+    if (segments.size() != other.segments.size())
+        return (segments.size() < other.segments.size());
+
+    // Compare darts in throwing order, which is the reverse of the storage
+    // order. Different segments with the same value (e.g. 12, D6 and T4) always
+    // have different difficulties, so throw the easiest one first.
+    for (auto i = segments.rbegin(), j = other.segments.rbegin();
+         i != segments.rend(); ++i, ++j)
+    {
+        const int value = *i;
+        const int other_value = *j;
+
+        if (value != other_value)
+            return (value > other_value);
+        if (i->get_difficulty() != j->get_difficulty())
+            return (i->get_difficulty() < j->get_difficulty());
+    }
+
+    return false;
 }
 
 vector<Segment>
@@ -211,10 +233,15 @@ ScoreSolver::Solution::get_segments() const
 // complicated.
 void ScoreSolver::Solution::recalculate_difficulty()
 {
-    static const float BASE = 1.2f;
+    static const double BASE = 1.2;
+
+    // Each addend is rounded to an integer number of thousandths. This way, the
+    // total does not depend on the order of the darts due to floating point
+    // rounding errors, and ties are detected reliably.
+    static const double SCALE = 1000.0;
 
     map<string, int> counters;
-    float total = 0.0f;
+    long total = 0;
     int c;
 
     for (auto &i : segments)
@@ -229,7 +256,7 @@ void ScoreSolver::Solution::recalculate_difficulty()
         // d is the number of darts already in that segment. This formula
         // helps prioritize plays that don't repeat segments and works well
         // with the difficulty scores we have chosen.
-        total += i.get_difficulty() * pow(BASE, static_cast<float>(c));
+        total += lround(i.get_difficulty() * pow(BASE, c) * SCALE);
         counters[name] = c + 1;
     }
 
