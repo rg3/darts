@@ -63,7 +63,7 @@ int main(int argc, char *argv[])
     else
     {
         bool first = true;
-	for (auto &i : solution)
+        for (auto &i : solution)
         {
             cout << (first?"":" ") << i.get_name();
             first = false;

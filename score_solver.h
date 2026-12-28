@@ -29,7 +29,7 @@ public:
     std::vector<Segment> solve(int score, int darts);
 
 private:
-    // Auxiliar class that stores a partial or complete solution to a given
+    // Auxiliary class that stores a partial or complete solution to a given
     // score. It contains a vector of chosen segments (so far) and a difficulty
     // score that's recalculated every time the solution is modified. Solutions
     // can be sorted by difficulty. Ties are resolved by preferring fewer darts

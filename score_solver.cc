@@ -35,7 +35,7 @@ using std::stringstream;
 using std::vector;
 
 namespace {
-    // Auxiliar methods and data types.
+    // Auxiliary methods and data types.
     template <typename T>
        string to_str(const T &a)
        {
@@ -90,7 +90,7 @@ namespace {
         finishers.push_back(bull);
         copy(doubles.begin(), doubles.end(), back_inserter(finishers));
 
-        // All posible scores.
+        // All possible scores.
         copy(singles.begin(), singles.end(), back_inserter(all_segments));
         copy(doubles.begin(), doubles.end(), back_inserter(all_segments));
         copy(triples.begin(), triples.end(), back_inserter(all_segments));
