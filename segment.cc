@@ -30,7 +30,8 @@ Segment::get_difficulty() const
     return difficulty;
 }
 
-Segment::operator int() const
+int
+Segment::get_value() const
 {
     return value;
 }

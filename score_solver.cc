@@ -24,7 +24,7 @@
 
 using std::back_inserter;
 using std::copy;
-using std::find;
+using std::find_if;
 using std::lround;
 using std::map;
 using std::move;
@@ -183,8 +183,8 @@ ScoreSolver::Solution::operator<(const Solution &other) const
     for (auto i = segments.rbegin(), j = other.segments.rbegin();
          i != segments.rend(); ++i, ++j)
     {
-        const int value = *i;
-        const int other_value = *j;
+        const int value = i->get_value();
+        const int other_value = j->get_value();
 
         if (value != other_value)
             return (value > other_value);
@@ -256,7 +256,9 @@ ScoreSolver::solve_using(int score, int darts,
     // Base case: last dart. Find out if a segment matches the required score.
     if (darts == 1)
     {
-        auto i = find(current_segments.begin(), current_segments.end(), score);
+        auto i = find_if(current_segments.begin(), current_segments.end(),
+                         [score](const Segment &s)
+                         { return s.get_value() == score; });
         if (i == current_segments.end())
             return;
 
@@ -269,11 +271,11 @@ ScoreSolver::solve_using(int score, int darts,
     // Recursive case: try every possible segment.
     for (auto &i : current_segments)
     {
-        if (i > score)
+        if (i.get_value() > score)
             continue;
 
         // Exact match.
-        if (i == score)
+        if (i.get_value() == score)
         {
             Solution candidate = partial.combine(i);
             if (best.empty() || candidate < best)
@@ -282,7 +284,7 @@ ScoreSolver::solve_using(int score, int darts,
 
         // Try one segment with a recursive call.
         partial.push(i);
-        solve_using(score - i, darts - 1,
+        solve_using(score - i.get_value(), darts - 1,
                     next_segments, next_segments,
                     partial, best);
         partial.pop();

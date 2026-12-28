@@ -17,8 +17,7 @@
 #include <string>
 
 // Dartboard segment. It has a value in points, a unique name in the dartboard
-// ("D19", "T20", etc) and a difficulty score. For convenience, segments can be
-// cast to integers and the resulting value is the segment value.
+// ("D19", "T20", etc) and a difficulty score.
 
 class Segment
 {
@@ -26,7 +25,7 @@ public:
     Segment(int value, const std::string &name, int difficulty);
     std::string get_name() const;
     int get_difficulty() const;
-    operator int() const;
+    int get_value() const;
 
 private:
     int value;
