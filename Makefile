@@ -9,7 +9,9 @@ depends = $(sources:%.cc=%.d)
 	@$(CPP) $(CPPFLAGS) -c -MP -MM -MT "$@ $*.o" $< >$@
 
 $(program): $(objects)
-	$(CXX) -o $@ $^ $(LDFLAGS) $(LDLIBS)
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS) $(LDLIBS)
+
+.DELETE_ON_ERROR:
 
 .PHONY: clean
 clean:
