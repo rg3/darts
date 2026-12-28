@@ -66,7 +66,11 @@ namespace {
         }
 
         // Doubles are much more difficult. Make the ones players usually prefer
-        // to finish on a bit easier.
+        // to finish on a bit easier. Missing a double often means hitting the
+        // single next to it, so doubles that can be halved more times are
+        // better: D16 leaves D8, then D4, D2 and D1. Missing D1 that way is
+        // always a bust. The differences have to be small so D4 and D2 are not
+        // chosen over D8.
         for (int i = LAST; i >= FIRST; --i)
         {
             int difficulty = 60;
@@ -74,6 +78,10 @@ namespace {
                 difficulty = 54;
             else if (i == 18 || i == 12 || i == 10 || i == 8)
                 difficulty = 57;
+            else if (i == 4)
+                difficulty = 58;
+            else if (i == 2)
+                difficulty = 59;
             doubles.emplace_back(i * 2, "D" + to_str(i), difficulty);
         }
 
