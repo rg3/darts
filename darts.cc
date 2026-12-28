@@ -13,6 +13,7 @@
  */
 #include <iostream>
 #include <sstream>
+#include <string>
 
 #include "segment.h"
 #include "score_solver.h"
@@ -20,7 +21,19 @@
 using std::cerr;
 using std::cout;
 using std::endl;
+using std::string;
 using std::stringstream;
+
+namespace {
+    // Parse a string containing only a positive integer. Returns false if the
+    // string contains anything else.
+    bool parse_positive(const string &str, int &value)
+    {
+        stringstream stream(str);
+        stream >> value;
+        return (!stream.fail() && stream.eof() && value > 0);
+    }
+}
 
 int main(int argc, char *argv[])
 {
@@ -33,15 +46,10 @@ int main(int argc, char *argv[])
     int score;
     int darts;
 
-    stringstream score_str(argv[1]);
-    stringstream darts_str(argv[2]);
-
-    score_str >> score;
-    darts_str >> darts;
-
-    if (score_str.fail() || darts_str.fail())
+    if (!parse_positive(argv[1], score) || !parse_positive(argv[2], darts))
     {
-        cerr << "Error: bad score or number of darts" << endl;
+        cerr << "Error: score and number of darts must be positive integers"
+             << endl;
         return 2;
     }
 
