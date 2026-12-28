@@ -26,7 +26,6 @@ using std::lround;
 using std::map;
 using std::pow;
 using std::reverse;
-using std::sort;
 using std::string;
 using std::stringstream;
 using std::vector;
@@ -107,24 +106,18 @@ ScoreSolver::solve(int score, int darts)
     vector<Segment> all_segments;
     vector<Segment> finishers;
     Solution partial;
-    vector<Solution> all_solutions;
+    Solution best;
 
     // Generate all dartboard segments, in two groups.
     generate_segments(all_segments, finishers);
 
-    // Find all solutions to the given score and number of darts.
-    solve_using(score, darts, finishers, all_segments, partial, all_solutions);
+    // Find the best solution to the given score and number of darts. It will
+    // be empty if the score cannot be solved.
+    solve_using(score, darts, finishers, all_segments, partial, best);
 
-    // Cannot be solved.
-    if (all_solutions.size() == 0)
-        return vector<Segment>();
-
-    // Sort them by difficulty and return the easiest solution.
-    //
     // Note the solution is reversed due to the finishing dart being first in
     // the list. Hence the need to reverse the segments before returning.
-    sort(all_solutions.begin(), all_solutions.end());
-    auto ret = all_solutions.front().get_segments();
+    auto ret = best.get_segments();
     reverse(ret.begin(), ret.end());
     return ret;
 }
@@ -192,6 +185,12 @@ bool
 ScoreSolver::Solution::empty() const
 {
     return segments.empty();
+}
+
+bool
+ScoreSolver::Solution::is_easier_than(const Solution &other) const
+{
+    return (difficulty < other.difficulty);
 }
 
 bool
@@ -268,10 +267,15 @@ ScoreSolver::solve_using(int score, int darts,
                          const vector<Segment> &current_segments,
                          const vector<Segment> &next_segments,
                          Solution &partial,
-                         vector<Solution> &all_solutions)
+                         Solution &best)
 {
     // No solution.
     if (darts <= 0 || score <= 0)
+        return;
+
+    // Every dart adds some difficulty, so this can't lead to a better solution
+    // unless it's still easier than the best one.
+    if (!best.empty() && !partial.is_easier_than(best))
         return;
 
     // Base case: last dart. Find out if a segment matches the required score.
@@ -281,7 +285,9 @@ ScoreSolver::solve_using(int score, int darts,
         if (i == current_segments.end())
             return;
 
-        all_solutions.emplace_back(partial.combine(*i));
+        Solution candidate = partial.combine(*i);
+        if (best.empty() || candidate < best)
+            best.swap(candidate);
         return;
     }
 
@@ -293,13 +299,17 @@ ScoreSolver::solve_using(int score, int darts,
 
         // Exact match.
         if (i == score)
-            all_solutions.emplace_back(partial.combine(i));
+        {
+            Solution candidate = partial.combine(i);
+            if (best.empty() || candidate < best)
+                best.swap(candidate);
+        }
 
         // Try one segment with a recursive call.
         partial.push(i);
         solve_using(score - i, darts - 1,
                     next_segments, next_segments,
-                    partial, all_solutions);
+                    partial, best);
         partial.pop();
     }
 }

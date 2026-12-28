@@ -57,6 +57,7 @@ private:
 
         // Other methods.
         bool empty() const;
+        bool is_easier_than(const Solution &other) const;
         bool operator<(const Solution &other) const;
         std::vector<Segment> get_segments() const;
 
@@ -89,14 +90,15 @@ private:
     //
     // partial: The current partial solution in this level.
     //
-    // all_solutions: A list of all found solutions. When one is found, it's
-    // pushed back to this vector.
+    // best: The best solution found so far, or an empty one if none has been
+    // found yet. It's replaced when a better one is found, and used to discard
+    // partial solutions that are already too difficult.
     //
     void solve_using(int score, int darts,
                      const std::vector<Segment> &current_segments,
                      const std::vector<Segment> &next_segments,
                      Solution &partial,
-                     std::vector<Solution> &all_solutions);
+                     Solution &best);
 };
 
 #endif
