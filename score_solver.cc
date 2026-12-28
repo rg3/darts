@@ -12,9 +12,7 @@
  * <http://creativecommons.org/publicdomain/zero/1.0/>.
  */
 #include <algorithm>
-#include <cmath>
 #include <iterator>
-#include <map>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -24,10 +22,7 @@
 
 using std::back_inserter;
 using std::copy;
-using std::lround;
-using std::map;
 using std::move;
-using std::pow;
 using std::reverse;
 using std::string;
 using std::stringstream;
@@ -55,35 +50,48 @@ namespace {
         vector<Segment> doubles;
         vector<Segment> triples;
 
-        // Single value segments are the easiest ones. Make no distinctions.
+        // Difficulty scores are only a heuristic. They were chosen by comparing
+        // the results with practical examples from published checkout charts,
+        // so they reflect which segments players prefer and not only how hard
+        // it is to hit them.
+
+        // Singles are the easiest ones, but their score is not close to zero
+        // because using one more dart has a cost. Make no distinctions.
         for (int i = LAST; i >= FIRST; --i)
         {
-            singles.emplace_back(i, to_str(i), 1);
+            singles.emplace_back(i, to_str(i), 30);
         }
 
-        // Doubles are next, but they all are much more difficult.
-        // Make frequent ones a bit easier.
-        doubles.emplace_back(LAST * 2, "D" + to_str(LAST), 50);
-        doubles.emplace_back((LAST - 1) * 2,"D" + to_str(LAST - 1), 50);
-        for (int i = LAST - 2; i >= FIRST; --i)
+        // Doubles are much more difficult. Make the ones players usually prefer
+        // to finish on a bit easier.
+        for (int i = LAST; i >= FIRST; --i)
         {
-            string aux = to_str(i);
-            doubles.emplace_back(i * 2, "D" + aux, 51);
+            int difficulty = 60;
+            if (i == 20 || i == 16)
+                difficulty = 54;
+            else if (i == 18 || i == 12 || i == 10 || i == 8)
+                difficulty = 57;
+            doubles.emplace_back(i * 2, "D" + to_str(i), difficulty);
         }
 
-        // Triples are next, together with the Ring and the Bull.
-        //
-        // Make frequent ones easier. Difficulty scores are somewhat arbitrary
-        // for this section, but they seem to work well.
-        triples.emplace_back(LAST * 3, "T" + to_str(LAST), 100);
-        triples.emplace_back((LAST - 1) * 3, "T" + to_str(LAST - 1), 100);
-        for (int i = LAST - 2; i >= FIRST; --i)
+        // Triples are about as hard to hit as doubles, but missing one usually
+        // scores something. Make the highest ones a bit easier.
+        for (int i = LAST; i >= FIRST; --i)
         {
-            string aux = to_str(i);
-            triples.emplace_back(i * 3, "T" + aux, 101);
+            int difficulty = 50;
+            if (i == 20)
+                difficulty = 47;
+            else if (i == 19)
+                difficulty = 48;
+            else if (i == 18 || i == 17)
+                difficulty = 49;
+            triples.emplace_back(i * 3, "T" + to_str(i), difficulty);
         }
-        Segment bull(50, "Bull", 102);
-        Segment ring(25, "Ring", 103);
+
+        // The Ring is easier to hit than its score suggests, but checkout
+        // charts rarely use it.
+        Segment bull(50, "Bull", 90);
+        Segment ring(25, "Ring", 48);
 
         // Finishers.
         finishers.push_back(bull);
@@ -201,39 +209,12 @@ ScoreSolver::Solution::get_segments() const
 }
 
 // The difficulty of a given solution is the added difficulty score of each
-// segment, but this score can be increased moderately if we already have
-// other darts in the segment, as hitting it again with a new dart can be more
-// complicated.
+// segment.
 void ScoreSolver::Solution::recalculate_difficulty()
 {
-    static const double BASE = 1.2;
-
-    // Each addend is rounded to an integer number of thousandths. This way, the
-    // total does not depend on the order of the darts due to floating point
-    // rounding errors, and ties are detected reliably.
-    static const double SCALE = 1000.0;
-
-    map<string, int> counters;
-    long total = 0;
-    int c;
-
+    difficulty = 0;
     for (auto &i : segments)
-    {
-        string name = i.get_name();
-        if (counters.count(name) == 0)
-            c = 0;
-        else
-            c = counters[name];
-
-        // The difficulty of a given segment is multiplied by 1.2^d, where
-        // d is the number of darts already in that segment. This formula
-        // helps prioritize plays that don't repeat segments and works well
-        // with the difficulty scores we have chosen.
-        total += lround(i.get_difficulty() * pow(BASE, c) * SCALE);
-        counters[name] = c + 1;
-    }
-
-    difficulty = total;
+        difficulty += i.get_difficulty();
 }
 
 void
