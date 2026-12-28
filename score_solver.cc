@@ -12,7 +12,9 @@
  * <http://creativecommons.org/publicdomain/zero/1.0/>.
  */
 #include <algorithm>
+#include <cmath>
 #include <iterator>
+#include <map>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -22,7 +24,10 @@
 
 using std::back_inserter;
 using std::copy;
+using std::lround;
+using std::map;
 using std::move;
+using std::pow;
 using std::reverse;
 using std::string;
 using std::stringstream;
@@ -209,12 +214,31 @@ ScoreSolver::Solution::get_segments() const
 }
 
 // The difficulty of a given solution is the added difficulty score of each
-// segment.
+// segment, but this score is slightly increased if we already have other darts
+// in the segment, as hitting it again with a new dart can be more complicated.
 void ScoreSolver::Solution::recalculate_difficulty()
 {
-    difficulty = 0;
+    // The difficulty of a given segment is multiplied by 1.05^d, where d is the
+    // number of darts already in that segment. Like the difficulty scores, this
+    // is a heuristic. Checkout charts repeat triples frequently, so the
+    // increase has to be small.
+    static const double BASE = 1.05;
+
+    // Each addend is rounded to an integer number of thousandths. This way, the
+    // total does not depend on the order of the darts due to floating point
+    // rounding errors, and ties are detected reliably.
+    static const double SCALE = 1000.0;
+
+    map<string, int> counters;
+    long total = 0;
+
     for (auto &i : segments)
-        difficulty += i.get_difficulty();
+    {
+        const int previous = counters[i.get_name()]++;
+        total += lround(i.get_difficulty() * pow(BASE, previous) * SCALE);
+    }
+
+    difficulty = total;
 }
 
 void
